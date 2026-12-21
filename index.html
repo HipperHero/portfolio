@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ruga Alexandru-Darius · automation engineer</title>
+  <meta name="claude:search" content="A personal CV website for an automation engineer in water and sewage, built as an interactive 3D PLC rack. Scroll once and the rack splits into modules; clicking a module flies it to the side and opens a section: a ladder-logic game through the studies, an electrical relay schematic of work experience, an input card of skills and projects, a playable sewage pumping station with a SCADA screen, a hobby switch panel and a control-station contact.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&family=JetBrains+Mono:wght@400;600&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-state="intro">
+
+  <canvas id="bubbles" aria-hidden="true"></canvas>
+
+  <div id="boot" aria-hidden="true">
+    <div class="boot-box">
+      <div class="boot-top">
+        <span data-t="boot.title"></span>
+        <span class="boot-leds"><span class="blink">RUN</span><span>ERROR</span><span>MAINT</span></span>
+      </div>
+      <div id="boot-log"></div>
+      <div class="boot-bar"><div id="boot-progress"></div></div>
+    </div>
+    <button id="boot-skip" data-t="boot.skip"></button>
+  </div>
+
+  <div class="sheet-frame" aria-hidden="true">
+    <div class="cols"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span></div>
+    <div class="rows"><span>A</span><span>B</span><span>C</span><span>D</span><span>E</span><span>F</span></div>
+  </div>
+  <div class="cross cross-x"></div>
+  <div class="cross cross-y"></div>
+  <div class="cross-label"></div>
+
+  <header class="topbar">
+    <a class="logo" href="#"><i data-config="initial"></i><span data-config="name"></span></a>
+    <span class="where" id="where"></span>
+    <div class="status">
+      <span class="scan">OB1 · <span id="scan-time">4.0</span> ms</span>
+      <span class="run-led" id="run-mode">RUN</span>
+      <button class="lang" id="lang-switch" hidden></button>
+      <a class="say-hi" href="#contact" data-t="nav.sayHi"></a>
+    </div>
+  </header>
+
+  <main class="stage">
+    <canvas id="rack-canvas" aria-label="3D PLC rack. Each module opens a section of the site."></canvas>
+    <div id="rack-labels"></div>
+
+    <section class="intro">
+      <p class="role" data-t="intro.role"></p>
+      <p class="hello" data-t="intro.hello"></p>
+      <h1><span class="name1" data-t="intro.name1"></span><span class="name2" data-t="intro.name2"></span></h1>
+      <p class="lead" data-t="intro.lead"></p>
+      <p class="now"><i></i><span data-t="intro.now"></span></p>
+      <div class="buttons">
+        <button class="btn" id="open-rack" data-t="intro.explore"></button>
+        <a class="btn ghost" href="#contact" data-t="nav.sayHi"></a>
+      </div>
+    </section>
+    <p class="intro-hint" data-t="intro.hint"></p>
+
+    <div class="explore-hint">
+      <p data-t="explore.hint"></p>
+      <button class="link-button" id="close-rack" data-t="explore.back"></button>
+    </div>
+  </main>
+
+  <aside class="panel" id="panel" aria-hidden="true">
+    <div class="panel-bar">
+      <button class="back" id="panel-back" data-t="nav.back"></button>
+      <span class="panel-slot" id="panel-slot"></span>
+      <div class="arrows">
+        <button id="panel-prev" aria-label="Previous">‹</button>
+        <button id="panel-next" aria-label="Next">›</button>
+      </div>
+    </div>
+
+    <div class="panel-body" id="panel-body">
+
+      <section class="sec" data-sec="about">
+        <h2 data-t="about.title"></h2>
+        <p class="big-words" id="about-words"></p>
+        <div class="badges" id="about-badges"></div>
+        <p class="note" data-t="about.powerNote"></p>
+      </section>
+
+      <section class="sec" data-sec="studies">
+        <h2 id="studies-title"></h2>
+        <p class="sec-intro" id="studies-intro"></p>
+        <div class="journey" id="journey"></div>
+
+        <div class="career-grid">
+          <div class="editor">
+            <div class="toolbox" id="toolbox"></div>
+            <p class="tool-hint" id="tool-hint"></p>
+            <div class="rung-edit" id="rung-edit"></div>
+            <div class="plc-console" id="plc-console"></div>
+          </div>
+
+          <aside class="story">
+            <div class="story-body" id="story"></div>
+            <div class="story-actions">
+              <button class="plc-btn ghost" id="career-auto"></button>
+              <button class="plc-btn" id="career-download"></button>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <section class="sec" data-sec="work">
+        <h2 data-t="work.title"></h2>
+        <p class="intro-text" data-t="work.intro"></p>
+        <div class="schematic">
+          <div class="paper"><svg id="schematic" viewBox="0 0 1000 640" role="img" aria-label="Relay chain schematic"></svg></div>
+          <div class="schematic-side">
+            <ol class="path-tags" id="path-tags"></ol>
+            <div class="path-card" id="path-card" aria-live="polite"></div>
+            <button class="link-button" id="replay" data-t="work.replay"></button>
+          </div>
+        </div>
+      </section>
+
+      <section class="sec" data-sec="skills">
+        <h2 data-t="skills.title"></h2>
+        <p class="intro-text" data-t="skills.how"></p>
+        <div class="skills-grid">
+          <div class="input-card">
+            <div class="plate"><b id="di-plate">DI 16×24V</b><p><span data-t="skills.plate"></span><br><span data-t="skills.plateText"></span></p></div>
+            <ul class="channels" id="channels"></ul>
+          </div>
+          <div class="skills-side">
+            <div class="channel-detail" id="channel-detail" aria-live="polite"></div>
+            <div class="projects" id="projects"></div>
+          </div>
+        </div>
+        <div class="lightbox" id="lightbox" hidden><img alt=""></div>
+      </section>
+
+      <section class="sec" data-sec="hobbies">
+        <h2 data-t="hobbies.title"></h2>
+        <p class="intro-text" data-t="hobbies.text"></p>
+        <div class="aux-panel" id="aux-panel"></div>
+      </section>
+
+      <section class="sec" data-sec="station">
+        <div class="plant-head">
+          <h2 id="plant-title"></h2>
+          <p class="intro-text" id="plant-intro"></p>
+        </div>
+
+        <div class="tour">
+          <span class="tour-label" id="tour-label"></span>
+          <div class="tour-steps" id="tour-steps"></div>
+          <div class="tour-text"><b id="tour-title"></b><p id="tour-body"></p></div>
+          <div class="tour-nav"><button id="tour-prev"></button><button id="tour-next"></button></div>
+        </div>
+
+        <div class="plant-grid">
+          <div class="station-stage">
+            <canvas id="station-canvas" aria-label="3D sewage pumping station"></canvas>
+            <div class="hmi" role="group" aria-label="Operator panel">
+              <div class="hmi-head"><span data-t="station.hmiTitle"></span><span class="chip on" id="hmi-state">AUTO</span></div>
+              <div class="hmi-values">
+                <div class="gauge" aria-hidden="true">
+                  <i id="level-bar"></i>
+                  <b style="bottom:92%;background:#c0262d"></b>
+                  <b id="mark-standby" style="background:#e08a00"></b>
+                  <b id="mark-start" style="background:#e0b400"></b>
+                  <b id="mark-stop" style="background:#1f9d4f"></b>
+                </div>
+                <dl>
+                  <div><dt data-t="station.level"></dt><dd><span id="level-m">0.00</span> m</dd></div>
+                  <div><dt data-t="station.inflow"></dt><dd><span id="flow-in">0</span> l/s</dd></div>
+                  <div><dt data-t="station.pumped"></dt><dd><span id="flow-out">0</span> l/s</dd></div>
+                  <div><dt data-t="station.p1Starts"></dt><dd id="p1-starts">0</dd></div>
+                  <div><dt data-t="station.p2Starts"></dt><dd id="p2-starts">0</dd></div>
+                </dl>
+              </div>
+              <ul class="hmi-io">
+                <li id="io-p1"><i></i><span data-t="station.p1"></span><small id="p1-role"></small></li>
+                <li id="io-p2"><i></i><span data-t="station.p2"></span><small id="p2-role"></small></li>
+                <li id="io-lshh"><i></i><span data-t="station.lshh"></span><small>92 %</small></li>
+              </ul>
+              <div class="hmi-buttons">
+                <button class="green" id="btn-auto" aria-pressed="true"></button>
+                <button class="grey" id="btn-off" aria-pressed="false"></button>
+                <button class="blue" id="btn-rain"></button>
+              </div>
+            </div>
+            <div class="hotspots" id="hotspots"></div>
+            <div class="part-card" id="part-card" hidden></div>
+            <div class="cabinet-view" id="cabinet-view" hidden>
+              <div class="tabs">
+                <button data-tab="cabinet"></button><button data-tab="plc"></button>
+                <button class="link-button" id="cabinet-close"></button>
+              </div>
+              <div class="cabinet-body">
+                <div class="cabinet-drawing" id="cabinet-drawing"></div>
+                <div class="cabinet-side">
+                  <h3 id="cabinet-title"></h3>
+                  <p id="cabinet-text"></p>
+                  <p class="cabinet-msg" id="cabinet-msg"></p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="scada" role="region" aria-label="SCADA">
+            <div class="scada-bar">
+              <span data-t="scada.title"></span>
+              <span class="chip on" id="scada-online"></span>
+              <span class="chip off" id="alarm-count"></span>
+              <span class="clock" id="scada-clock">--:--:--</span>
+            </div>
+            <div class="scada-grid">
+              <div class="scada-box">
+                <h4><span data-t="scada.sites"></span><small data-t="scada.sitesSub"></small></h4>
+                <div class="scroll"><table class="sites"><thead><tr id="site-columns"></tr></thead><tbody id="site-rows"></tbody></table></div>
+              </div>
+              <div class="scada-box">
+                <h4><span data-t="scada.events"></span><button id="ack-all" data-t="scada.ack"></button></h4>
+                <ul class="events" id="event-list"></ul>
+              </div>
+              <div class="scada-box">
+                <h4><span id="operator-title"></span></h4>
+                <div class="operator" id="operator"></div>
+              </div>
+              <div class="scada-box" id="scenarios-box">
+                <h4><span id="scenarios-title"></span></h4>
+                <div class="scenarios" id="scenarios"></div>
+              </div>
+              <div class="scada-box wide">
+                <h4><span data-t="scada.trend"></span><small data-t="scada.trendSub"></small></h4>
+                <div class="legend" id="trend-legend"></div>
+                <canvas id="trend" aria-label="Trend of wet well level and inflow"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+        <p class="note" data-t="scada.note"></p>
+      </section>
+
+      <section class="sec" data-sec="contact">
+        <h2 data-t="contact.title"></h2>
+        <div class="contact">
+          <div class="reveal" id="reveal" aria-live="polite">
+            <div><span data-t="contact.email"></span> · <b id="contact-email">●●●●●●●●●●●●</b></div>
+            <div><span data-t="contact.linkedin"></span> · <b id="contact-linkedin">●●●●●●●●●</b></div>
+            <div><span data-t="contact.based"></span> · <b data-t="contact.where"></b></div>
+            <div class="riddle" id="riddle"></div>
+          </div>
+          <div class="control-station">
+            <div class="cs-display" id="cs-display"></div>
+            <div class="cs-switches" id="cs-switches"></div>
+            <div class="cs-buttons">
+              <figure><button class="push go" id="btn-start" data-t="contact.start"></button><figcaption data-t="contact.startCaption"></figcaption></figure>
+              <figure class="small"><button class="push reset" id="btn-reset" aria-label="Reset">R</button><figcaption id="reset-caption"></figcaption></figure>
+              <figure><button class="push stop" id="btn-estop" data-t="contact.estop"></button><figcaption data-t="contact.estopCaption"></figcaption></figure>
+            </div>
+          </div>
+        </div>
+        <div class="title-block">
+          <div class="tb-name"><span data-config="name"></span><small>=PORTFOLIO</small></div>
+          <div><span data-t="footer.drawn"></span><b data-config="name"></b></div>
+          <div><span data-t="footer.date"></span>2025-10</div>
+          <div><span data-t="footer.rev"></span>A</div>
+          <div><span data-t="footer.sheet"></span>1 / 1</div>
+        </div>
+      </section>
+
+    </div>
+  </aside>
+
+  <div id="alarm" role="alertdialog" aria-label="E-STOP">
+    <div class="alarm-box">
+      <b data-t="alarm.title"></b>
+      <p data-t="alarm.text"></p>
+      <button id="alarm-reset" data-t="alarm.button"></button>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="js/content.js"></script>
+  <script src="js/content-studies.js"></script>
+  <script src="js/content-work.js"></script>
+  <script src="js/content-skills.js"></script>
+  <script src="js/content-station.js"></script>
+  <script src="js/core.js"></script>
+  <script src="js/rack.js"></script>
+  <script src="js/sections.js"></script>
+  <script src="js/station.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
